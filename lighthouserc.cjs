@@ -3,8 +3,9 @@
 // form factor here (no preset was ever set); it is now explicit so nobody has to
 // re-derive it. Desktop run lives in lighthouserc.desktop.cjs.
 // Runs against the built ./dist (LHCI serves it locally, so scores are
-// network-noise-free), takes the median of 3 runs per URL, and hard-fails if any
-// audited page drops below the category thresholds.
+// network-noise-free). Uses 1 run per URL by default (fast PR gate); set
+// LHCI_NUMBER_OF_RUNS=3 for median-of-3 (used on the weekly schedule / manual
+// thorough checks). Hard-fails if any audited page drops below the thresholds.
 // Runs in CI on pull_request (.github/workflows/lighthouse.yml) and locally
 // via `npm run lhci` after `npm run build`.
 // NOTE: the local simulation is pessimistic vs live PSI on LCP (font chain), so
@@ -12,11 +13,13 @@
 // point: the gate stays tight where regressions actually show up first.
 const { urls } = require('./lighthouse.urls.cjs');
 
+const numberOfRuns = Number(process.env.LHCI_NUMBER_OF_RUNS) || 1;
+
 module.exports = {
   ci: {
     collect: {
       staticDistDir: './dist',
-      numberOfRuns: 3,
+      numberOfRuns,
       settings: {
         chromeFlags: '--no-sandbox',
         // formFactor/screenEmulation/throttling intentionally omitted:

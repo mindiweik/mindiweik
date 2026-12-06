@@ -1,14 +1,27 @@
 # Lighthouse budgets: audits a representative set of pages on every PR and
 # hard-fails if performance, accessibility, best-practices, or SEO regress
-# below threshold. Two runs: mobile (lighthouserc.cjs, the primary gate -
-# Lighthouse default emulation = Moto-G-class + slow-4G) and desktop
-# (lighthouserc.desktop.cjs). Runs on pull_request ONLY so it never gates the
-# direct-to-main auto-deploy; intended as a required status check.
+# below threshold. Mobile (lighthouserc.cjs, default Moto-G + slow-4G) and
+# desktop (lighthouserc.desktop.cjs) run in parallel via matrix; the `lighthouse`
+# aggregator job preserves the single required status check name on `main`.
+# PRs run 2 mobile / 1 desktop audit per URL (~4 min wall time, down from ~12m);
+# the weekly schedule runs median-of-3 (LHCI_NUMBER_OF_RUNS=3) on both.
 name: Lighthouse
 
 on:
   pull_request:
+  schedule:
+    # Weekly Sunday 13:00 UTC (6/7 AM MT): median-of-3 full audit on main.
+    - cron: '0 13 * * 0'
   workflow_dispatch:
+    inputs:
+      runs:
+        description: 'Number of Lighthouse runs per URL (1 or 3)'
+        required: false
+        default: '3'
+        type: choice
+        options:
+          - '1'
+          - '3'
 
 # One run per ref; newer pushes cancel in-flight checks.
 concurrency:
@@ -16,8 +29,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lighthouse:
+  audit:
+    name: Lighthouse (${{ matrix.form_factor }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - form_factor: mobile
+            script: lhci
+            pr_runs: '2'
+          - form_factor: desktop
+            script: lhci:desktop
+            pr_runs: '1'
     steps:
       - uses: actions/checkout@v7
 
@@ -33,12 +57,24 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-      - name: Lighthouse CI (mobile)
-        run: npm run lhci
+      - name: Lighthouse CI (${{ matrix.form_factor }})
+        run: npm run ${{ matrix.script }}
         env:
           LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+          LHCI_NUMBER_OF_RUNS: ${{ github.event_name == 'schedule' && '3' || inputs.runs || matrix.pr_runs }}
 
-      - name: Lighthouse CI (desktop)
-        run: npm run lhci:desktop
-        env:
-          LHCI_GITHUB_APP_TOKEN: ${{ secrets.LHCI_GITHUB_APP_TOKEN }}
+  # Required status check on `main` (context: `lighthouse`).
+  # Runs always() so branch protection gets a clear pass/fail even if one
+  # matrix leg fails or is cancelled.
+  lighthouse:
+    name: lighthouse
+    runs-on: ubuntu-latest
+    needs: [audit]
+    if: always()
+    steps:
+      - name: Verify matrix passed
+        run: |
+          if [ "${{ needs.audit.result }}" != "success" ]; then
+            echo "Lighthouse audit failed (result: ${{ needs.audit.result }})"
+            exit 1
+          fi

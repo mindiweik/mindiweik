@@ -4,14 +4,17 @@
 // was previously untested (the old single config was mobile-by-default).
 // Desktop perf threshold is higher (0.95) since desktop has historically scored
 // 97-98 and has more headroom.
+// Uses 1 run per URL by default (set LHCI_NUMBER_OF_RUNS=3 for median-of-3).
 // Run locally via `npm run lhci:desktop` after `npm run build`.
 const { urls } = require('./lighthouse.urls.cjs');
+
+const numberOfRuns = Number(process.env.LHCI_NUMBER_OF_RUNS) || 1;
 
 module.exports = {
   ci: {
     collect: {
       staticDistDir: './dist',
-      numberOfRuns: 3,
+      numberOfRuns,
       settings: {
         chromeFlags: '--no-sandbox',
         preset: 'desktop',
