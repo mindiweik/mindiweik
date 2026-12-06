@@ -34,8 +34,7 @@ _In this episode, we’ll talk about fear, experimentation, and growth as we div
 ## more from david
 
 - [3 Habits That Helped Me Recover From Burnout and Stay Motivated](https://www.besidescode.com/p/3-habits-that-helped-me-recover-from?r=29u7hv&utm_campaign=post&utm_medium=web&showWelcomeOnShare=false)
-- [LinkedIn Profile Checklist](https://stan.store/davidweiss/p/linkedin-checklist)
-- [LinkedIn Content Kit (Notion)](https://stan.store/davidweiss/p/linkedin-content-kit-for-software-engineers)
+- [David Weiss (coaching, writing & tools)](https://davidweiss.dev/)
 - [David’s LinkedIn Live Events](https://www.linkedin.com/in/bydavidweiss/recent-activity/events/)
 - [Check out the Resume project!](https://www.useresume.app/)
 
