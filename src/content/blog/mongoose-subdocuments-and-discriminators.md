@@ -22,7 +22,7 @@ I mentioned the possibility of future third-party vendor(s). Preliminary researc
 
 > “Generally, in MongoDB, data that is accessed together should be stored together.”
 >
-> Jesse Hall, MongoDB Developer [Article](https://www.mongodb.com/developer/languages/javascript/getting-started-with-mongodb-and-mongoose/)
+> Jesse Hall, MongoDB Developer [Article](https://www.mongodb.com/docs/drivers/node/current/integrations/mongoose/mongoose-get-started/)
 
 …and that’s the perfect segway to the crux of this topic.
 
@@ -238,7 +238,7 @@ I hope you found the usage of Subdocuments and Discriminators by this non-relati
 
 **Sources:**
 
-- [MongoDB Article: Getting Started with MongoDB and Mongoose](https://www.mongodb.com/developer/languages/javascript/getting-started-with-mongodb-and-mongoose/)
+- [MongoDB Docs: Getting Started with Mongoose](https://www.mongodb.com/docs/drivers/node/current/integrations/mongoose/mongoose-get-started/)
 - Mongoose Documentation: [Documents](https://mongoosejs.com/docs/documents.html) | [Subdocuments](https://mongoosejs.com/docs/subdocs.html) | [Discriminators](https://mongoosejs.com/docs/discriminators.html)
 - [Introduction to Mongoose for MongoDB](https://www.freecodecamp.org/news/introduction-to-mongoose-for-mongodb-d2a7aa593c57/) and [Mongoose 101](https://www.freecodecamp.org/news/mongoose101/) from freeCodeCamp
 - BONUS Recommendation: [MongoDB Podcast](https://podcasts.mongodb.com/public/115/The-MongoDB-Podcast-b02cf624)

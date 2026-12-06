@@ -116,7 +116,7 @@ animal_sound(cat)  # Outputs: meow meow
 
 - [Wikipedia](<https://en.wikipedia.org/wiki/Polymorphism_(computer_science)>)
 - [Techopedia](https://www.techopedia.com/definition/28106/polymorphism-general-programming#:~:text=With%20polymorphism%2C%20each%20subclass%20may,displaying%20trotting%20on%20the%20screen.)
-- [Tech Target](https://www.techtarget.com/whatis/definition/polymorphism#:~:text=The%20word%20polymorphism%20is%20derived,biology%2C%20chemistry%20and%20drug%20development.)
+- [TechTarget: Understanding the role of polymorphism in OOP](https://www.techtarget.com/news/Understanding-the-role-of-polymorphism-in-OOP/859585/)
 - [VIDEO: iAmDev](https://www.youtube.com/watch?v=tIWm3I_Zu7I)
 
 ## 💻 isomorphic [javascript]
