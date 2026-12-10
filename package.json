@@ -47,7 +47,7 @@
     "@eslint/js": "^10.0.1",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/space-grotesk": "^5.3.0",
-    "@lhci/cli": "^0.15.1",
+    "@lhci/cli": "^0.17.0",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
@@ -59,7 +59,7 @@
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^0.14.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
-    "satori": "^0.26.0",
+    "satori": "^0.33.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^4.1.12"
