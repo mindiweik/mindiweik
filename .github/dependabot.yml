@@ -14,6 +14,12 @@ updates:
     labels:
       - 'dependencies'
     groups:
+      # Security updates: bundle into one PR instead of opening individual
+      # ungrouped PRs that bypass open-pull-requests-limit.
+      npm-security:
+        applies-to: security-updates
+        patterns:
+          - '*'
       # Safe bumps: one bundled PR to merge without much thought.
       npm-minor-patch:
         update-types:
