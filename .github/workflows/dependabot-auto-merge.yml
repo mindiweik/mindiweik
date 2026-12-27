@@ -1,7 +1,10 @@
-# Auto-approve and auto-merge safe Dependabot PRs (patch + minor, npm and
-# github-actions) once all required checks pass. Major updates are left for
-# human review. main auto-deploys to prod, so this only ever merges PRs whose
-# full gate (lint, tests, build, Lighthouse) is green -- a red run never merges.
+# Auto-approve and auto-merge safe Dependabot PRs once all required checks
+# pass:
+#   - patch and minor updates (any dependency), and
+#   - security updates at any severity, including security majors.
+# Non-security majors are left for human review. main auto-deploys to prod, so
+# this only ever merges PRs whose full gate (lint, tests, build, Lighthouse) is
+# green -- a red run never merges. "Won't break" is confirmed by that gate.
 #
 # Requires the repo setting "Allow auto-merge" (enabled 2026-12-27) and the
 # required status checks on main (lint, build, lighthouse).
@@ -25,31 +28,46 @@ jobs:
         uses: dependabot/fetch-metadata@v3
         with:
           github-token: '${{ secrets.GITHUB_TOKEN }}'
+          # Populates alert-state/ghsa-id/cvss so security updates can be
+          # identified even when they are major version bumps.
+          alert-lookup: true
+
+      # A PR is auto-mergeable when it is a security update (alert-state OPEN,
+      # or it comes from the npm-security group in dependabot.yml) or a
+      # non-major version update.
+      - name: Decide if auto-mergeable
+        id: decision
+        run: |
+          if [ "$ALERT_STATE" = "OPEN" ] || [ "$DEPENDENCY_GROUP" = "npm-security" ] || [ "$UPDATE_TYPE" != "version-update:semver-major" ]; then
+            echo "auto_merge=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "auto_merge=false" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          ALERT_STATE: ${{ steps.metadata.outputs.alert-state }}
+          DEPENDENCY_GROUP: ${{ steps.metadata.outputs.dependency-group }}
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
 
       # Branch protection requires no reviews, so approval is cosmetic; keep it
       # non-fatal so a token limitation can't block the merge step.
-      - name: Approve patch and minor updates
-        if: |
-          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
-          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+      - name: Approve auto-mergeable updates
+        if: steps.decision.outputs.auto_merge == 'true'
         continue-on-error: true
         run: gh pr review --approve "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Enable auto-merge for patch and minor updates
-        if: |
-          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
-          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+      - name: Enable auto-merge for auto-mergeable updates
+        if: steps.decision.outputs.auto_merge == 'true'
         run: gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Leave majors for human review
-        if: steps.metadata.outputs.update-type == 'version-update:semver-major'
+      - name: Leave non-security majors for human review
+        if: steps.decision.outputs.auto_merge == 'false'
         run: |
-          echo "::notice::Major update ($DEPENDENCY_NAMES) left for manual review."
+          echo "::notice::Non-security major update ($DEPENDENCY_NAMES) left for manual review."
         env:
           DEPENDENCY_NAMES: ${{ steps.metadata.outputs.dependency-names }}
