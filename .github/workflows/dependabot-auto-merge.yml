@@ -10,8 +10,12 @@
 # required status checks on main (lint, build, lighthouse).
 name: Dependabot auto-merge
 
+# Uses pull_request (not pull_request_target): Dependabot PRs come from
+# branches in this repo, not forks, so pull_request gets a write token here.
+# pull_request_target is blocked by default on public repos and would require
+# an Actions event policy; this avoids it.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
@@ -20,7 +24,7 @@ permissions:
 
 jobs:
   auto-merge:
-    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'mindiweik/mindiweik'
     runs-on: ubuntu-latest
     steps:
       - name: Fetch Dependabot metadata
