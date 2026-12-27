@@ -26,9 +26,13 @@ updates:
           - 'minor'
           - 'patch'
       # Majors: bundled into one deliberate "review carefully" PR.
+      # TypeScript is excluded until @astrojs/check supports TS 7
+      # (peer range is ^5 || ^6; tracked separately for the 2027-02-06 revisit).
       npm-major:
         update-types:
           - 'major'
+        exclude-patterns:
+          - 'typescript'
 
   # GitHub Actions used in workflows (e.g. deploy.yml)
   - package-ecosystem: 'github-actions'
